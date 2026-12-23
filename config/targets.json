@@ -1,0 +1,6 @@
+{
+  "default": {
+    "receive_id_type": "open_id",
+    "receive_id_env": "FEISHU_TARGET_OPEN_ID"
+  }
+}

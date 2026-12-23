@@ -1,0 +1,82 @@
+name: Daily Feishu push
+
+on:
+  schedule:
+    # GitHub cron uses UTC: approximately 08:17 Beijing time, away from the hour.
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+    inputs:
+      template:
+        description: Message template name
+        type: choice
+        options:
+          - daily_report
+          - text
+          - post
+        default: daily_report
+      target:
+        description: Target alias from config/targets.json
+        type: string
+        default: default
+      dry_run:
+        description: Validate and render offline without sending
+        type: boolean
+        default: true
+      biz_key:
+        description: Optional stable business key for deduplication
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# Serialize schedule and manual dispatch; Feishu uuid handles short-window deduplication.
+concurrency:
+  group: feishu-notify-daily
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+      FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+      FEISHU_TARGET_OPEN_ID: ${{ secrets.FEISHU_TARGET_OPEN_ID }}
+      FEISHU_TARGET_CHAT_ID: ${{ secrets.FEISHU_TARGET_CHAT_ID }}
+      FEISHU_TARGET_EMAIL: ${{ secrets.FEISHU_TARGET_EMAIL }}
+      FEISHU_API_BASE_URL: ${{ vars.FEISHU_API_BASE_URL || 'https://open.feishu.cn/open-apis' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.16"
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Validate selected configuration and push
+        env:
+          TEMPLATE: ${{ inputs.template || 'daily_report' }}
+          TARGET: ${{ inputs.target || 'default' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          BIZ_KEY: ${{ inputs.biz_key }}
+        shell: bash
+        run: |
+          args=(push --template "$TEMPLATE" --target "$TARGET" --biz-key="$BIZ_KEY")
+          if [[ "$DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          uv run --locked python -m feishu_notify "${args[@]}"
+      - name: Optional failure notification
+        if: ${{ failure() && !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          FEISHU_ALERT_CHAT_ID: ${{ secrets.FEISHU_ALERT_CHAT_ID }}
+          FEISHU_CONFIG_DIR: config/alerts
+        shell: bash
+        run: |
+          if [[ -z "$FEISHU_ALERT_CHAT_ID" || -z "$FEISHU_APP_ID" || -z "$FEISHU_APP_SECRET" ]]; then
+            exit 0
+          fi
+          printf '%s\n' '{"text":"飞书定时推送任务失败，请查看 GitHub Actions 运行记录。"}' > "$RUNNER_TEMP/feishu-alert.json"
+          uv run --locked python -m feishu_notify push --template text --target alert \
+            --payload-file "$RUNNER_TEMP/feishu-alert.json" --biz-key="$GITHUB_RUN_ID"

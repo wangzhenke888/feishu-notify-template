@@ -1,0 +1,6 @@
+{
+  "alert": {
+    "receive_id_type": "chat_id",
+    "receive_id_env": "FEISHU_ALERT_CHAT_ID"
+  }
+}

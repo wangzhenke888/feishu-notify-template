@@ -1,0 +1,5 @@
+{
+  "text": {"provider": "example", "params": {"file": "examples/sample.json"}},
+  "post": {"provider": "example", "params": {"file": "examples/sample.json"}},
+  "daily_report": {"provider": "example", "params": {"file": "examples/sample.json"}}
+}

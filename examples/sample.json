@@ -1,0 +1,7 @@
+{
+  "title": "每日运行简报",
+  "text": "模板示例：今日自动化任务已完成。",
+  "paragraphs": ["本次任务顺利完成。", "这是一个可替换的示例数据源。"],
+  "items": ["自动化任务执行完成", "示例数据校验通过", "请按实际产品替换数据源"],
+  "link": {"text": "查看项目", "url": "https://github.com/wangzhenke888/feishu-notify-template"}
+}
