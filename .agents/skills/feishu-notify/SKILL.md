@@ -7,6 +7,8 @@ description: 为产品搭建或调整 GitHub Actions 飞书出站消息推送，
 
 使用独立项目模板 [feishu-notify-template](https://github.com/wangzhenke888/feishu-notify-template)。如当前仓库已包含 `src/feishu_notify/cli.py`，直接在该仓库工作；否则先检查用户指定产品是否已有推送实现，选择复用或按用户需要创建独立通知项目。新项目可以克隆上述模板到用户指定目录，后续 Git 操作指向用户自己的目标仓库。阅读模板 README 了解扩展接口。
 
+若需要用本地官方 `lark-cli` 配置应用、查找收件人、测试机器人或核实投递，使用配套 `$feishu-cli` Skill（仓库内 `.agents/skills/feishu-cli/SKILL.md`）。确认 CLI profile 与推送应用一致。
+
 ## 先确定推送需求
 
 从用户请求、现有配置和数据源中获取以下信息，缺少且无法推断的关键项一次性询问：

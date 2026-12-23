@@ -162,6 +162,7 @@ def render_status(payload: dict) -> Message:
 - `tests/` 离线测试
 - `.github/workflows/` 定时/手动推送及 CI
 - `.agents/skills/feishu-notify/SKILL.md` Codex 配置与交付工作流。打开本仓库可以使用 `$feishu-notify`；其他项目可将整个 Skill 文件夹复制到自己的 `.agents/skills/` 或个人 Codex skills 目录。
+- `.agents/skills/feishu-cli/SKILL.md` 官方飞书 CLI（`lark-cli`）配套工作流，可用 `$feishu-cli` 引导安装、应用授权、查找用户或群、预览发送、真实投递及故障排查。该 Skill 也说明了如何用项目生成的卡片进行 CLI 联调，以及如何查阅飞书文档、多维表格等各领域的官方内置 Skills。飞书 CLI 是本地联调工具，项目的 GitHub Actions 仍使用 Python/httpx，运行时无需安装 Node.js 或 lark-cli。
 
 ## 首次交付验证
 
@@ -176,3 +177,5 @@ def render_status(payload: dict) -> Message:
 | Skill 格式校验与 workflow YAML、Bash 语法检查 | 通过 |
 
 测试使用本地样例和 MockTransport，没有访问真实飞书 API。
+
+飞书 CLI 配套验证（本机 `lark-cli 1.0.97`）：纯文本与项目生成的 interactive 卡片均通过官方 CLI 的 `--dry-run`，返回 `ok: true` 和 `dry_run: true`；使用虚构收件人，无真实投递。两个 Skill 通过格式校验。
